@@ -107,7 +107,7 @@ jobs:
 
       # Provisions the pinned toolchain (dotnet / just) from mise.toml so the shipped
       # artifact is built on the exact pins CI and local use.
-      - uses: jdx/mise-action@e6a8b3978addb5a52f2b4cd9d91eafa7f0ab959d # v4.2.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install: true
 
@@ -296,7 +296,7 @@ jobs:
         with:
           ref: ${{ env.REF }}
 
-      - uses: jdx/mise-action@e6a8b3978addb5a52f2b4cd9d91eafa7f0ab959d # v4.2.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           install: true
 

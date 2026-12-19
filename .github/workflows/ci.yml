@@ -85,7 +85,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Set up project toolchain
-        uses: jdx/mise-action@e6a8b3978addb5a52f2b4cd9d91eafa7f0ab959d # v4.2.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install: true
       - name: Cache NuGet packages

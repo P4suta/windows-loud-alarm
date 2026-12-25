@@ -17,7 +17,8 @@ Add no new suppressions to project files.
 
 The commit message hook checks [Conventional Commits](https://www.conventionalcommits.org/) with [committed](committed.toml).
 The pre-commit hooks check formatting for staged source files and spelling for staged text.
-The pre-push hook runs the full test suite.
+On Windows, the pre-push hook builds the solution and runs the full test suite.
+On another system, it runs the domain and app tests without the test of Windows paths.
 Lint workflow edits with `mise x -- actionlint`.
 
 ## Commit and pull request conventions

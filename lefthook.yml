@@ -20,8 +20,4 @@ pre-commit:
 pre-push:
   commands:
     test:
-      run: >-
-        case ${OS:-} in
-        Windows_NT) mise exec -- just test ;;
-        *) mise exec -- dotnet run --project tests/Alarm.Domain.Tests -- --no-progress --filter-not-method "*.Of_AcceptsAbsolutePaths" && mise exec -- dotnet run --project tests/Alarm.Application.Tests -- --no-progress ;;
-        esac
+      run: mise run test

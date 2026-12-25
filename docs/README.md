@@ -10,7 +10,7 @@ The window displays a countdown until the alarm rings.
 
 The v0.1.0 release provides an unpackaged Windows x64 ZIP with the .NET runtime included.
 Install the x64 [Windows App Runtime 2.x](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads) before launching Alarm.
-Download [Alarm-v0.1.0-win-x64.zip](https://github.com/P4suta/windows-loud-alarm/releases/download/v0.1.0/Alarm-v0.1.0-win-x64.zip), unpack the archive, and double-click `Alarm.exe`.
+Download [Alarm-v0.1.0-win-x64.zip](https://github.com/34dipity/windows-loud-alarm/releases/download/v0.1.0/Alarm-v0.1.0-win-x64.zip), unpack the archive, and double-click `Alarm.exe`.
 Keep the unpacked files together.
 The [root README](../README.md) provides commands to download, unpack, and start the release from Windows PowerShell.
 
@@ -24,7 +24,7 @@ The project recipes require `pwsh.exe` on PATH.
 Clone the repository, trust its tool configuration, and install its tools before restoring packages and running the app.
 
 ```powershell
-git clone https://github.com/P4suta/windows-loud-alarm.git
+git clone https://github.com/34dipity/windows-loud-alarm.git
 cd windows-loud-alarm
 mise trust
 mise install

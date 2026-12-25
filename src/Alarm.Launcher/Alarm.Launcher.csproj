@@ -17,6 +17,7 @@
          windows runners have it; locally see CLAUDE.md "Toolchain"). AOT only
          engages on `dotnet publish -r <rid>`; a plain Debug build stays managed. -->
     <PublishAot>true</PublishAot>
+    <NuGetLockFilePath Condition="!$([MSBuild]::IsOSPlatform('Windows'))">$(MSBuildProjectExtensionsPath)packages.lock.json</NuGetLockFilePath>
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- Same icon as the app so the root Alarm.exe shows the app face in Explorer. -->
     <ApplicationIcon>..\Alarm.Presentation\Assets\Alarm.ico</ApplicationIcon>

@@ -23,8 +23,6 @@
 # a missing/misconfigured secret can never ship an unsigned release unnoticed. A
 # publish=false run still builds + signs + verifies (a signing smoke test) but creates
 # no Release. Setup lives in docs/SIGNING.md.
-#
-# Verify a download with `gh attestation verify <zip> --repo P4suta/windows-loud-alarm`.
 name: release
 
 on:

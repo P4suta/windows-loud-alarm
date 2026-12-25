@@ -55,5 +55,23 @@ certificate can't pass. **If your ES certificate's subject differs, update that 
 Get-AuthenticodeSignature .\Alarm.exe | Format-List Status, SignerCertificate
 
 # Build provenance (any OS with gh):
-gh attestation verify Alarm-vX.Y.Z-win-x64.zip --repo P4suta/windows-loud-alarm
+gh attestation verify Alarm-vX.Y.Z-win-x64.zip --repo 34dipity/windows-loud-alarm
 ```
+
+### Version 0.1.0
+
+The attestations of version 0.1.0 carry the former login of the GitHub account and the ID of this repository.
+Download them from this repository, and verify `<file>` with the recorded name:
+
+```sh
+gh attestation download <file> --repo 34dipity/windows-loud-alarm
+gh attestation verify <file> --bundle <bundle>.jsonl --repo P4suta/windows-loud-alarm --format json \
+  --jq '.[].verificationResult.signature.certificate.sourceRepositoryIdentifier'
+```
+
+`<file>` is `Alarm-v0.1.0-win-x64.zip` or `SHA256SUMS.txt`.
+The first command prints the name of the bundle.
+The second command takes the attestation from the bundle and compares `--repo` only with the recorded name.
+Accept `<file>` only when each printed line is `1251003903`.
+
+For the software bill of materials of the archive, add `--predicate-type https://cyclonedx.org/bom` to the second command.

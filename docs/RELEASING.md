@@ -29,10 +29,12 @@ Design rationale is in
 Verify a downloaded asset:
 
 ```sh
-gh attestation verify <zip> --repo P4suta/windows-loud-alarm
+gh attestation verify <zip> --repo 34dipity/windows-loud-alarm
 sha256sum -c SHA256SUMS.txt
 # On Windows, after extracting: Get-AuthenticodeSignature Alarm.exe, app\Alarm.exe
 ```
+
+The signing guide holds the commands for [version 0.1.0](SIGNING.md#version-010).
 
 ## Safety gates
 
@@ -82,9 +84,9 @@ The rulesets live under `.github/rulesets/` but must be applied once (Settings â
 Rulesets â†’ *Import*, or via `gh api`):
 
 ```sh
-gh api --method POST repos/P4suta/windows-loud-alarm/rulesets \
+gh api --method POST repos/34dipity/windows-loud-alarm/rulesets \
   --input .github/rulesets/protect-default-branch.json
-gh api --method POST repos/P4suta/windows-loud-alarm/rulesets \
+gh api --method POST repos/34dipity/windows-loud-alarm/rulesets \
   --input .github/rulesets/require-signed-commits.json
 ```
 

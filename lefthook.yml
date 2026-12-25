@@ -19,6 +19,5 @@ pre-commit:
 
 pre-push:
   commands:
-    # Full test suite (transitively builds) before pushing.
     test:
-      run: mise exec -- just test
+      run: mise run test

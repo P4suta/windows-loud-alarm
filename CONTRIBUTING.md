@@ -8,8 +8,9 @@ Use the [justfile](justfile) recipes for development operations.
 
 ## Before you push
 
-Run `mise x -- just check` before pushing.
-The command restores packages, builds with strict analyzers, executes the tests, and verifies formatting.
+Run `mise run check` before pushing.
+On Windows, the command restores packages, builds with strict analyzers, executes the tests, and verifies formatting.
+On another system, it executes the domain and app tests without the test of Windows paths, and verifies formatting.
 Keep the reducer pure and keep its state and event table tests exhaustive when behavior changes.
 Put analyzer suppressions in `.editorconfig` with an explanation.
 Separate the production and test sections.
@@ -17,7 +18,7 @@ Add no new suppressions to project files.
 
 The commit message hook checks [Conventional Commits](https://www.conventionalcommits.org/) with [committed](committed.toml).
 The pre-commit hooks check formatting for staged source files and spelling for staged text.
-The pre-push hook runs the full test suite.
+The pre-push hook runs `mise run test`, the test step of that check.
 Lint workflow edits with `mise x -- actionlint`.
 
 ## Commit and pull request conventions

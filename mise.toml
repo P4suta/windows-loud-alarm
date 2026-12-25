@@ -15,6 +15,19 @@ MSBUILDUSESERVER = "1"
 # Opt out of Microsoft.Testing.Platform telemetry.
 TESTINGPLATFORM_TELEMETRY_OPTOUT = "1"
 
+[tasks.check]
+description = "Check the solution on Windows, or its portable part on another system"
+run = [{ task = "test" }, "dotnet format Alarm.slnx --verify-no-changes"]
+run_windows = "just check"
+
+[tasks.test]
+description = "Test the solution on Windows, or its portable part on another system"
+run = [
+  "dotnet run --project tests/Alarm.Domain.Tests -- --no-progress --filter-not-method '*.Of_AcceptsAbsolutePaths'",
+  "dotnet run --project tests/Alarm.Application.Tests -- --no-progress",
+]
+run_windows = "just test"
+
 [settings]
 idiomatic_version_file_enable_tools = ["dotnet"]
 # Fetch cargo: backend tools as prebuilt binaries (no Rust compile on install).

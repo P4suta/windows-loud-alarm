@@ -35,6 +35,11 @@ concurrency:
   group: codeql-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NUGET_PROJECTS: >-
+    Alarm.Application Alarm.Domain Alarm.Infrastructure Alarm.Launcher
+    Alarm.Presentation Alarm.Application.Tests Alarm.Domain.Tests
+
 jobs:
   analyze:
     name: Analyze C# on main
@@ -68,9 +73,122 @@ jobs:
       - name: Build for CodeQL
         run: mise exec -- just build
 
+      - name: Generate resolved NuGet metadata
+        shell: pwsh
+        run: |
+          $tool = Join-Path $env:RUNNER_TEMP 'sbom-tool.exe'
+          Invoke-WebRequest 'https://github.com/microsoft/sbom-tool/releases/download/v4.1.5/sbom-tool-win-x64.exe' -OutFile $tool
+          if ((Get-FileHash $tool -Algorithm SHA256).Hash -ne '625767b371b7fdd58f40f618b8a86da0247a33c89e419039c86b4edba1dad4b5') {
+            throw 'SBOM tool checksum mismatch'
+          }
+          foreach ($project in -split $env:NUGET_PROJECTS) {
+            $output = Join-Path $env:RUNNER_TEMP "nuget-snapshots/$project"
+            New-Item -ItemType Directory -Path $output | Out-Null
+            $arguments = @(
+              '-BuildDropPath', "artifacts/bin/$project"
+              '-BuildComponentPath', "artifacts/obj/$project"
+              '-AdditionalComponentDetectorArgs', '--DetectorCategories NuGet'
+              '-ManifestDirPath', $output
+              '-ManifestInfo', 'SPDX:2.2'
+              '-PackageName', $project
+              '-PackageVersion', $env:GITHUB_SHA
+              '-PackageSupplier', $env:GITHUB_REPOSITORY_OWNER
+              '-NamespaceUriBase', "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
+              '-Parallelism', '2'
+              '-Verbosity', 'Warning'
+            )
+            & $tool generate @arguments
+            if ($LASTEXITCODE -ne 0) { throw "NuGet metadata generation failed for $project" }
+          }
+
+      - name: Upload NuGet metadata
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-snapshots
+          path: ${{ runner.temp }}/nuget-snapshots/*/_manifest/spdx_2.2/manifest.spdx.json
+          if-no-files-found: error
+          retention-days: 1
+
       - uses: github/codeql-action/analyze@8aad20d150bbac5944a9f9d289da16a4b0d87c1e # v4.36.2
         with:
           category: "/language:csharp"
+
+  submit-dependencies:
+    name: Submit NuGet dependencies
+    needs: analyze
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # SAFETY: Only this job may submit dependency snapshots, and it runs no repository code.
+    steps:
+      - name: Download NuGet metadata
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-snapshots
+          path: nuget-snapshots
+
+      - name: Require complete metadata before submission
+        shell: pwsh
+        run: |
+          foreach ($project in -split $env:NUGET_PROJECTS) {
+            $document = Get-Content "nuget-snapshots/$project/_manifest/spdx_2.2/manifest.spdx.json" -Raw | ConvertFrom-Json
+            $packages = @($document.packages.externalRefs | Where-Object {
+              $_.referenceType -eq 'purl' -and $_.referenceLocator -like 'pkg:nuget/*'
+            })
+            if ($document.spdxVersion -ne 'SPDX-2.2' -or $document.name -ne "$project $env:GITHUB_SHA" -or $packages.Count -eq 0) {
+              throw "Missing resolved NuGet packages for $project"
+            }
+          }
+
+      - name: Submit Alarm.Application
+        uses: advanced-security/spdx-dependency-submission-action@b009efcf8b9d562a4569d2028c276522232e631f # v0.4.0
+        with:
+          filePath: nuget-snapshots/Alarm.Application/_manifest/spdx_2.2
+          manifestPath: src/Alarm.Application/Alarm.Application.csproj
+          correlator: nuget-application
+
+      - name: Submit Alarm.Domain
+        uses: advanced-security/spdx-dependency-submission-action@b009efcf8b9d562a4569d2028c276522232e631f # v0.4.0
+        with:
+          filePath: nuget-snapshots/Alarm.Domain/_manifest/spdx_2.2
+          manifestPath: src/Alarm.Domain/Alarm.Domain.csproj
+          correlator: nuget-domain
+
+      - name: Submit Alarm.Infrastructure
+        uses: advanced-security/spdx-dependency-submission-action@b009efcf8b9d562a4569d2028c276522232e631f # v0.4.0
+        with:
+          filePath: nuget-snapshots/Alarm.Infrastructure/_manifest/spdx_2.2
+          manifestPath: src/Alarm.Infrastructure/Alarm.Infrastructure.csproj
+          correlator: nuget-infrastructure
+
+      - name: Submit Alarm.Launcher
+        uses: advanced-security/spdx-dependency-submission-action@b009efcf8b9d562a4569d2028c276522232e631f # v0.4.0
+        with:
+          filePath: nuget-snapshots/Alarm.Launcher/_manifest/spdx_2.2
+          manifestPath: src/Alarm.Launcher/Alarm.Launcher.csproj
+          correlator: nuget-launcher
+
+      - name: Submit Alarm.Presentation
+        uses: advanced-security/spdx-dependency-submission-action@b009efcf8b9d562a4569d2028c276522232e631f # v0.4.0
+        with:
+          filePath: nuget-snapshots/Alarm.Presentation/_manifest/spdx_2.2
+          manifestPath: src/Alarm.Presentation/Alarm.Presentation.csproj
+          correlator: nuget-presentation
+
+      - name: Submit Alarm.Application.Tests
+        uses: advanced-security/spdx-dependency-submission-action@b009efcf8b9d562a4569d2028c276522232e631f # v0.4.0
+        with:
+          filePath: nuget-snapshots/Alarm.Application.Tests/_manifest/spdx_2.2
+          manifestPath: tests/Alarm.Application.Tests/Alarm.Application.Tests.csproj
+          correlator: nuget-application-tests
+
+      - name: Submit Alarm.Domain.Tests
+        uses: advanced-security/spdx-dependency-submission-action@b009efcf8b9d562a4569d2028c276522232e631f # v0.4.0
+        with:
+          filePath: nuget-snapshots/Alarm.Domain.Tests/_manifest/spdx_2.2
+          manifestPath: tests/Alarm.Domain.Tests/Alarm.Domain.Tests.csproj
+          correlator: nuget-domain-tests
 
   analyze-python:
     name: Analyze Python

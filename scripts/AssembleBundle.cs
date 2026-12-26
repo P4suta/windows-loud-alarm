@@ -64,7 +64,7 @@ var info = FileVersionInfo.GetVersionInfo(appExe);
 var version = (info.ProductVersion ?? info.FileVersion ?? "0.0.0").Split('+', 2)[0];
 var sha = GitOrDefault("unknown", "rev-parse", "--short", "HEAD");
 var commitDate = GitOrDefault("unknown", "show", "-s", "--format=%cs", "HEAD");
-var buildinfo = $"Alarm {version}\ncommit {sha} ({commitDate})\ntarget win-x64\nhttps://github.com/P4suta/windows-loud-alarm\n";
+var buildinfo = $"Alarm {version}\ncommit {sha} ({commitDate})\ntarget win-x64\nhttps://github.com/34dipity/windows-loud-alarm\n";
 WriteBundleText(Path.Combine(dist, "BUILDINFO.txt"), buildinfo);
 
 // 4) Self-verify: a bundle missing the launcher or the apphost would not launch.
@@ -178,6 +178,6 @@ If the app does not start, install the Windows App Runtime 2.x (a small Microsof
 runtime this build expects to already be on the machine):
   https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads
 
-https://github.com/P4suta/windows-loud-alarm
+https://github.com/34dipity/windows-loud-alarm
 ";
 
